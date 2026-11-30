@@ -24,7 +24,7 @@ export function createGame(seed = 7) {
     camX: LEVEL_START, camY: -20, lock: null, scriptIndex: 0,
     time: 60, timeT: 0, score: 0, lives: 2, pows: 0, continueT: 0,
     player: newPlayer(LEVEL_START + 40),
-    enemies: [], bullets: [], grenades: [], prisoners: [], items: [], effects: [],
+    enemies: [], bullets: [], grenades: [], prisoners: [], items: [], effects: [], casings: [],
     events: [], banner: null, nextId: 1,
     arena: false, boss: null, transition: null, // boss stage state
     vehicle: null, // the SV-001 Metal Slug: {x, y, hp, cool} (follows Marco while he rides it)
@@ -263,6 +263,7 @@ function stepRiding(g, p, input, pressed) {
     if (close) killEnemy(g, close, 'rebel.death', 1);
     else g.bullets.push({ id: g.nextId++, from: 'p', kind: 'hmg', x: m.x, y: m.y, vx: Math.cos(p.gun) * 9, vy: Math.sin(p.gun) * 9, life: 90 });
     p.cooldown = 5;
+    ejectCasing(g, p.x + SLUG.pivot.x, p.y + SLUG.pivot.y - 4, -Math.sign(Math.cos(p.gun)) || -1);
     ev(g, 'hmg');
   }
   if (p.enterT <= 0 && pressed('bomb') && p.bombs > 0 && p.action !== 'cannon') {
@@ -311,6 +312,7 @@ function attack(g) {
   } else {
     const jitter = p.weapon === 'H' ? (g.frame % 2 ? 2 : -2) : 0;
     g.bullets.push({ id: g.nextId++, from: 'p', kind: p.weapon === 'R' ? 'rocket' : p.weapon === 'H' ? 'hmg' : 'bullet', x: m.x, y: m.y + (vy ? 0 : jitter), vx: vx * w.speed, vy: vy * w.speed, life: 90 });
+    if (p.weapon === 'H') ejectCasing(g, p.x + p.facing * 6, m.y - 2, -p.facing);
     ev(g, p.weapon === 'H' ? 'hmg' : p.weapon === 'R' ? 'rocket' : 'shoot');
   }
   if (Number.isFinite(p.ammo) && --p.ammo <= 0) { p.weapon = 'P'; p.ammo = Infinity; }
@@ -414,6 +416,7 @@ function stepActors(g) {
   }
   g.items = g.items.filter((it) => !it.taken && it.x > g.camX - 40);
 
+  stepCasings(g);
   for (const fx of g.effects) fx.t++;
   g.effects = g.effects.filter((fx) => fx.t < 90);
 
@@ -423,6 +426,30 @@ function stepActors(g) {
     else { g.banner = { text: 'GO', t: 150, t0: 150 }; ev(g, 'go'); }
     g.lock = null;
   }
+}
+
+// Spent casings: cosmetic only. They fly back from the gun, tumble, bounce once, lie still, then blink out;
+// on the boss stage the ones that miss the deck sink into the sea. size 2 = the boss cannon's big casing.
+const MAX_CASINGS = 40;
+function ejectCasing(g, x, y, dir, size = 1) {
+  g.casings.push({ x, y, vx: dir * (0.6 + g.rand() * 0.9) * size, vy: -(1.8 + g.rand() * 1.2), size, t: 0, bounced: false, restT: 0 });
+  if (g.casings.length > MAX_CASINGS) g.casings.shift();
+}
+
+function stepCasings(g) {
+  for (const c of g.casings) {
+    c.t++;
+    if (c.restT) { c.restT++; continue; }
+    c.vy += 0.22; c.x += c.vx; c.y += c.vy;
+    const wet = g.arena && inSea(c.x);
+    const gy = wet ? ARENA.waterY : groundAt(c.x);
+    if (c.y < gy) continue;
+    c.y = gy;
+    if (wet) c.gone = true;
+    else if (!c.bounced && c.vy > 1) { c.bounced = true; c.vy *= -0.4; c.vx *= 0.5; ev(g, 'casing'); }
+    else c.restT = 1;
+  }
+  g.casings = g.casings.filter((c) => !c.gone && c.restT < 50 && c.x > g.camX - 20 && c.x < g.camX + SCREEN_W + 20);
 }
 
 function explode(g, x, y, radius, from, anim) {
@@ -578,7 +605,7 @@ function stepTransition(g) {
 function enterArena(g) {
   g.arena = true;
   g.camX = ARENA.x; g.camY = 0;
-  g.enemies = []; g.bullets = []; g.grenades = []; g.items = []; g.prisoners = []; g.effects = [];
+  g.enemies = []; g.bullets = []; g.grenades = []; g.items = []; g.prisoners = []; g.effects = []; g.casings = [];
   g.vehicle = null; // the Metal Slug stays on the shore
   const keep = g.player;
   g.player = { ...newPlayer(ARENA.x + 200), weapon: keep.weapon, ammo: keep.ammo, bombs: keep.bombs, invuln: 0 };
@@ -639,7 +666,7 @@ function stepBoss(g, b) {
     case 'cshoot':
       // the deployed cannon fires a heavy shell that tips over and drops on Marco
       // a second shell follows once it is below a quarter health; shells can fall short into the sea
-      if ((b.t === 24 || (b.t === 42 && b.hp <= BOSS_HP / 4)) && !p.dead) { lob(g, 'shell', b.x + 96, b.y - 112, p.x + (g.rand() - 0.7) * 70, 60, -3.6); ev(g, 'bossCannon'); }
+      if ((b.t === 24 || (b.t === 42 && b.hp <= BOSS_HP / 4)) && !p.dead) { lob(g, 'shell', b.x + 96, b.y - 112, p.x + (g.rand() - 0.7) * 70, 60, -3.6); ejectCasing(g, b.x + 40, b.y - 118, -1, 2); ev(g, 'bossCannon'); }
       if (b.t > 60) next();
       break;
     case 'defeat':

@@ -104,6 +104,8 @@ export const ANIMS = [
   { name: 'slug.enter', sheet: SLUG, rects: [[10, 1438, 60, 45], [75, 1440, 60, 43], [140, 1438, 60, 45], [205, 1437, 65, 46], [275, 1444, 70, 39]], fps: 14, loop: false },
   // Vulcan cannon: 32 directions clockwise, frame 4 points straight up, 12 right, 20 down, 28 left
   { name: 'slug.vulcan', sheet: SLUG, rects: [[10,15311,21,21],[36,15309,18,23],[59,15307,15,25],[79,15306,13,26],[97,15306,13,26],[115,15306,13,26],[133,15307,15,25],[153,15309,18,23],[176,15311,21,21],[202,15313,24,19],[231,15317,25,15],[261,15319,26,13],[292,15319,26,13],[323,15319,26,13],[354,15319,24,15],[383,15319,23,18],[411,15319,21,21],[437,15319,18,23],[460,15319,15,25],[480,15319,13,26],[498,15319,13,26],[516,15319,13,26],[534,15319,15,25],[554,15319,18,23],[577,15319,21,21],[602,15319,23,18],[630,15319,25,15],[660,15319,26,13],[691,15319,26,13],[722,15319,26,13],[753,15317,25,15],[783,15314,23,18]], fps: 1, anchor: 'center' },
+  // Spent brass casing tumbling (from the unused vulcan effects at the bottom of the sheet)
+  { name: 'fx.casing', sheet: SLUG, rects: Array.from({ length: 10 }, (_, k) => [10 + 18 * k, 19451, 16, 16]), cellBg: true, fps: 20, anchor: 'center' },
   // Cannon shell flying level, glowing hotter frame to frame
   { name: 'slug.shell', sheet: SLUG, rects: [3, 4, 5, 6].map((k) => [10 + 18 * k, 18911, 16, 16]), cellBg: true, fps: 16, anchor: 'center' },
 

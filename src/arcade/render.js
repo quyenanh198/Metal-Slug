@@ -133,6 +133,15 @@ function drawActors(ctx, assets, g, camX, camY) {
 
   // effects (explosions are anchored at their base)
   for (const fx of g.effects) drawAnim(ctx, assets, fx.anim, sec(fx.t), ...at(fx.x, fx.y));
+
+  // spent casings: tumble in the air, lie still on the ground, blink before they vanish
+  for (const c of g.casings) {
+    if (c.restT > 30 && Math.floor(c.restT / 3) % 2) continue;
+    const anim = assets.anims['fx.casing'];
+    const f = anim.frames[c.restT ? 4 : frameAt(anim, sec(c.t))];
+    const [x, y] = at(c.x, c.y - (c.restT ? 2 * c.size : 0));
+    ctx.drawImage(assets.atlas, f.x, f.y, f.w, f.h, Math.round(x - (f.w * c.size) / 2), Math.round(y - (f.h * c.size) / 2), f.w * c.size, f.h * c.size);
+  }
 }
 
 function drawPlayer(ctx, assets, g, at) {
