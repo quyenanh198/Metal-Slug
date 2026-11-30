@@ -239,6 +239,40 @@ test('at half health Huge Hermit deploys its cannon and fires heavy shells', () 
   assert.ok(seen.includes('bossCannon'));
 });
 
+test('a shell that falls short drops into the sea with a splash and hurts nobody', () => {
+  const g = onFerry();
+  bossReady(g);
+  g.player.invuln = 0;
+  g.grenades.push({ id: 1, from: 'e', kind: 'shell', x: ARENA.x + 60, y: 120, vx: 0, vy: 2, a: 0.1, bounces: 1, t: 0, radius: 26, anim: 'fx.boom.grenade' });
+  const seen = run(g, {}, 60);
+  assert.ok(seen.includes('splash'));
+  assert.ok(!seen.includes('explode'));
+  assert.ok(g.effects.some((e) => e.anim === 'fx.splash.large'));
+  assert.equal(g.player.dead, false);
+});
+
+test('Huge Hermit wades with spray at its feet, smokes once badly hurt, and attacks faster as it weakens', () => {
+  const gap = (hp) => {
+    const g = onFerry();
+    bossReady(g);
+    g.player.invuln = 1e9;
+    g.boss.hp = hp; g.boss.phase2 = hp <= BOSS_HP / 2;
+    let first = null, wet = false, smoke = false;
+    for (let i = 0; i < 400; i++) {
+      step(g, {});
+      if (g.effects.some((e) => e.anim === 'fx.splash.small')) wet = true;
+      if (g.effects.some((e) => e.anim === 'fx.smoke')) smoke = true;
+      if (first === null && g.boss.state !== 'walk') first = i;
+    }
+    return { first, wet, smoke };
+  };
+  const full = gap(BOSS_HP), low = gap(10);
+  assert.ok(full.wet);
+  assert.equal(full.smoke, false);
+  assert.equal(low.smoke, true);
+  assert.ok(low.first < full.first, `attacks after ${low.first} frames when weak vs ${full.first} at full health`);
+});
+
 test('handgun shots aimed left damage the boss; each bullet counts once', () => {
   const g = onFerry();
   bossReady(g);

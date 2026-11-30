@@ -19,8 +19,8 @@ Chơi được trọn Mission 1 từ đầu đến cuối:
 | POW | Cởi trói → đi tới → đưa vật phẩm → chào → chạy đi. |
 | Màn chơi | Bãi biển → xác tàu → cầu đầm lầy → rừng. Camera chỉ tiến lên, dừng ở đợt địch rồi hiện biển "GO!". |
 | Chữ trên màn hình | Màn tiêu đề ghép từ logo gốc (METAL SLUG, số 3 trong móng vuốt). "MISSION 1 START!", "MISSION 1 COMPLETE!", "GAME OVER", "CONTINUE?" dùng font lớn gốc, hiện từng chữ. Số đếm CONTINUE màu bạc gốc. Biển "GO!" có mũi tên chuyển động. |
-| Boss | Huge Hermit trên biển hoàng hôn, Marco đứng trên phà Slug Transport Ferry. Giai đoạn 1 cầu lửa, giai đoạn 2 (còn nửa máu) bung pháo lớn, phà bị phá dần tới khi còn thùng SV-001. Hạ boss là MISSION COMPLETE. |
-| Test | 24 test (`npm test`), có bot bất tử chơi hết màn và hạ boss. |
+| Boss | Huge Hermit trên biển hoàng hôn, Marco đứng trên phà Slug Transport Ferry. Giai đoạn 1 cầu lửa, giai đoạn 2 (còn nửa máu) bung pháo lớn, phà bị phá dần tới khi còn thùng SV-001. Boss lội nước có tia nước dưới chân, bốc khói khi còn dưới nửa máu, tấn công dồn dập dần khi yếu (dưới 1/4 máu bắn 2 phát pháo). Đạn rơi xuống biển tạo cột nước, không nổ. Hạ boss là MISSION COMPLETE. |
+| Test | 26 test (`npm test`), có bot bất tử chơi hết màn và hạ boss. |
 
 ## 2. Chạy và kiểm tra
 
@@ -71,7 +71,7 @@ Lock `final` → chuyển cảnh (`g.transition`) → `enterArena` → boss → 
 
 - Bố cục Mission 1 do tự ghép: ba đoạn nền, đường mặt đất ước lượng bằng tay, kịch bản địch tự đặt.
   MS3 thật có 3 nhánh đường; bản này chỉ có một.
-- Kiểu tấn công, máu và nhịp của boss là ước lượng, không phải số liệu gốc.
+- Kiểu tấn công, máu và nhịp của boss là ước lượng, không phải số liệu gốc (chưa đối chiếu video arcade).
 - Bầu trời sân boss được kéo giãn từ dòng chân trời của nền, nên hơi có sọc dọc.
 - Shotgun chưa có sprite riêng. Lựu đạn của Marco vẽ bằng code.
 - Âm thanh là tiếng tổng hợp; thư mục không có file âm thanh gốc.
@@ -80,18 +80,14 @@ Lock `final` → chuyển cảnh (`g.transition`) → `enterArena` → boss → 
 
 ## 6. Lộ trình (theo thứ tự ưu tiên)
 
-Đã xong: biển chữ và màn tiêu đề gốc; cua Chowmein Conga; xe SV-001 (logic trong `game.js`, phần "SV-001 Metal Slug").
+Đã xong: biển chữ và màn tiêu đề gốc; cua Chowmein Conga; xe SV-001 (logic trong `game.js`, phần "SV-001 Metal Slug"); hoàn thiện boss (nước bắn, khói, nhịp tấn công).
 
-1. **Hoàn thiện boss.**
-   - Thêm hiệu ứng nước bắn (`SPLASH SFX` trên sheet Huge Hermit) khi đạn pháo rơi xuống biển.
-   - Thêm khói và đạn rơi vỏ.
-   - Chỉnh nhịp tấn công theo video arcade.
-2. **Đo lại mặt đất và kịch bản.** Đối chiếu với video longplay MS3 Mission 1: vị trí lock, số lính, vị trí POW và đường đi trên xác tàu.
-3. **Xe SV-001 bản đầy đủ:** hiện Marco trong khoang lái, sprite lên/xuống dốc (các phần UPHILL/DOWNHILL trên sheet), ngồi thấp (CROUCHING), hoạt ảnh bị phá huỷ (DESTROYED), và sprite trúng đòn (HIT).
-4. **Cua lớn Ohumein Conga** (sheet cùng tên, 1455×1902) làm mini-boss; thêm đòn phun bọt của Chowmein Conga.
-5. **Nén atlas.** Lượng tử hoá palette khi build, hoặc tách atlas boss ra file riêng và chỉ nạp khi vào sân boss.
-6. **Âm thanh.** Nếu có file âm thanh gốc (local), thêm bộ nạp theo tên sự kiện và giữ âm tổng hợp làm dự phòng.
-7. **Mở rộng.**
+1. **Đo lại mặt đất và kịch bản.** Đối chiếu với video longplay MS3 Mission 1: vị trí lock, số lính, vị trí POW và đường đi trên xác tàu.
+2. **Xe SV-001 bản đầy đủ:** hiện Marco trong khoang lái, sprite lên/xuống dốc (các phần UPHILL/DOWNHILL trên sheet), ngồi thấp (CROUCHING), hoạt ảnh bị phá huỷ (DESTROYED), và sprite trúng đòn (HIT).
+3. **Cua lớn Ohumein Conga** (sheet cùng tên, 1455×1902) làm mini-boss; thêm đòn phun bọt của Chowmein Conga.
+4. **Nén atlas.** Lượng tử hoá palette khi build, hoặc tách atlas boss ra file riêng và chỉ nạp khi vào sân boss.
+5. **Âm thanh.** Nếu có file âm thanh gốc (local), thêm bộ nạp theo tên sự kiện và giữ âm tổng hợp làm dự phòng.
+6. **Mở rộng.**
    - Thêm hai nhánh còn lại của Mission 1: nhánh dưới nước và nhánh hang.
    - Sau đó tới Mission 2.
    - Mỗi mission là một bộ `PIECES` + `SCRIPT` + arena riêng. Nên đưa `level.js` sang dạng dữ liệu theo mission trước khi làm.

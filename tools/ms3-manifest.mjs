@@ -166,5 +166,11 @@ export const ANIMS = [
   { name: 'hermit.waves', sheet: HERMIT, regions: [[0, 2139, 2400, 58], [0, 2197, 800, 54]], fps: 12, sortX: true, minW: 200, gap: 3 },
   { name: 'hermit.fireball', sheet: HERMIT, region: [0, 454, 100, 27], fps: 12, anchor: 'center', sortX: true, pick: [0, 2] },
   { name: 'hermit.boom', sheet: HERMIT, region: [0, 481, 700, 38], fps: 24, loop: false, sortX: true, minW: 10 },
+  // sea splashes (orange in the sunset light): small, medium, and the tall column; anchored at the waterline
+  { name: 'fx.splash.small', sheet: HERMIT, region: [0, 2262, 500, 36], fps: 30, loop: false, sortX: true, minW: 8, gap: 2 },
+  { name: 'fx.splash.medium', sheet: HERMIT, region: [0, 2296, 950, 86], fps: 30, loop: false, sortX: true, minW: 22 },
+  { name: 'fx.splash.large', sheet: HERMIT, region: [0, 2383, 1700, 162], fps: 30, loop: false, sortX: true, minW: 40 },
+  // dark smoke from the tail of the normal grenade explosion, anchored at the top of the cloud
+  { name: 'fx.smoke', sheet: EXPLO, region: [0, 1185, 592, 130], fps: 12, loop: false, sortX: true, minW: 30, anchor: 'top' },
   { name: 'hermit.shell', sheet: HERMIT, region: [0, 1430, 430, 48], fps: 1, anchor: 'center', sortX: true, minW: 20 }
 ];

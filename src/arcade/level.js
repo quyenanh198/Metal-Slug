@@ -33,8 +33,11 @@ export const ARENA = {
   x: 5400,
   ferryX: 94, ferryTop: 124,
   deck: [[24, 73], [150, 73], [180, 64], [200, 58]],
-  minX: 142, maxX: 290 // walkable screen x range on the deck (left of 142 is the crane)
+  minX: 142, maxX: 290, // walkable screen x range on the deck (left of 142 is the crane)
+  waterY: 224 // the sea surface, for splashes
 };
+// Open sea on the boss stage: anything left of the ferry's stern falls into the water.
+export const inSea = (x) => x < ARENA.x + ARENA.ferryX + 24;
 const deckAt = (lx) => {
   const d = ARENA.deck;
   if (lx <= d[0][0]) return d[0][1];
