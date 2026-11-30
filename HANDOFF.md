@@ -15,13 +15,14 @@ Chơi được trọn Mission 1 từ đầu đến cuối:
 | Vũ khí | P (súng lục), H, R, S lấy từ POW; hết đạn thì quay về P. Tự chuyển sang dao khi đứng sát địch. 10 lựu đạn. |
 | Lính Rebel | Đứng / tán gẫu → giật mình → lao vào chém hoặc ném lựu đạn cán dài. Có hai kiểu chết (bị bắn, bị chém). |
 | Cua | Chowmein Conga (6 máu) ở bãi biển và xác tàu: bò tới Marco, vung càng tạo lốc cát (trúng là chết), chết tan chảy. Súng lục trừ 1, dao/shotgun trừ 3, lựu đạn/rocket trừ 4. |
+| Cua lớn | Ohumein Conga (40 máu, hộp va chạm lớn) chặn cuối bãi biển (lock x 940): đi vào từ phải, vung càng vươn khoảng 100 px khi Marco ở gần, phun 3 bong bóng rơi quanh chỗ Marco đứng (vỡ là chết), chết lún xuống cát, 3000 điểm. |
 | Xe SV-001 | Đậu ở cuối bãi biển (để leo qua xác tàu); chạm vào để lên xe. Thân xe nghiêng theo dốc (2 mức lên, 2 mức xuống), bấm xuống để ngồi thấp (súng vulcan hạ theo), có hoạt ảnh trúng đòn, khi nổ thì cụm súng vulcan văng ra. Thân xe luôn quay phải (lùi khi đi trái). Súng vulcan xoay dần theo hướng ngắm và bắn liên thanh; nút lựu đạn bắn đạn pháo (dùng số BOMB). Xe có 3 máu (thanh SV trên HUD): đòn trúng trừ máu xe; hết máu thì xe nổ và Marco văng ra. Xuống + nhảy để ra khỏi xe. Xe không theo lên phà ở trận boss. |
 | Vỏ đạn | Súng H, súng vulcan của xe và pháo của Huge Hermit (vỏ to gấp đôi) văng vỏ đạn đồng: lộn vòng, nảy một lần, nằm yên rồi nhấp nháy biến mất; rơi xuống biển thì chìm. Chỉ là hình ảnh, không ảnh hưởng luật. Sprite lấy từ mục "UNUSED SFX" cuối sheet Metal Slug. |
 | POW | Cởi trói → đi tới → đưa vật phẩm → chào → chạy đi. |
 | Màn chơi | Bãi biển → xác tàu → cầu đầm lầy → rừng. Camera chỉ tiến lên, dừng ở đợt địch rồi hiện biển "GO!". |
 | Chữ trên màn hình | Màn tiêu đề ghép từ logo gốc (METAL SLUG, số 3 trong móng vuốt). "MISSION 1 START!", "MISSION 1 COMPLETE!", "GAME OVER", "CONTINUE?" dùng font lớn gốc, hiện từng chữ. Số đếm CONTINUE màu bạc gốc. Biển "GO!" có mũi tên chuyển động. |
 | Boss | Huge Hermit trên biển hoàng hôn, Marco đứng trên phà Slug Transport Ferry. Giai đoạn 1 cầu lửa, giai đoạn 2 (còn nửa máu) bung pháo lớn, phà bị phá dần tới khi còn thùng SV-001. Boss lội nước có tia nước dưới chân, bốc khói khi còn dưới nửa máu, tấn công dồn dập dần khi yếu (dưới 1/4 máu bắn 2 phát pháo). Đạn rơi xuống biển tạo cột nước, không nổ. Hạ boss là MISSION COMPLETE. |
-| Test | 30 test (`npm test`), có bot bất tử chơi hết màn và hạ boss. |
+| Test | 32 test (`npm test`), có bot bất tử chơi hết màn và hạ boss. |
 
 ## 2. Chạy và kiểm tra
 
@@ -84,10 +85,10 @@ Lock `final` → chuyển cảnh (`g.transition`) → `enterArena` → boss → 
 
 ## 6. Lộ trình (theo thứ tự ưu tiên)
 
-Đã xong: biển chữ và màn tiêu đề gốc; cua Chowmein Conga; xe SV-001 (logic trong `game.js`, phần "SV-001 Metal Slug"); hoàn thiện boss (nước bắn, khói, nhịp tấn công); vỏ đạn văng ra; xe SV-001 bản đầy đủ (dốc, ngồi thấp, trúng đòn, mảnh vỡ).
+Đã xong: biển chữ và màn tiêu đề gốc; cua Chowmein Conga; xe SV-001 (logic trong `game.js`, phần "SV-001 Metal Slug"); hoàn thiện boss (nước bắn, khói, nhịp tấn công); vỏ đạn văng ra; xe SV-001 bản đầy đủ (dốc, ngồi thấp, trúng đòn, mảnh vỡ); cua lớn Ohumein Conga.
 
 1. **Đo lại mặt đất và kịch bản.** Đối chiếu với video longplay MS3 Mission 1: vị trí lock, số lính, vị trí POW và đường đi trên xác tàu.
-2. **Cua lớn Ohumein Conga** (sheet cùng tên, 1455×1902) làm mini-boss; thêm đòn phun bọt của Chowmein Conga.
+2. **Cua nhỏ phun bọt:** thêm đòn phun bọt cho Chowmein Conga (sheet Chowmein Conga có hàng bọt trắng); và đòn "đấm càng duỗi dài" của Ohumein Conga (hàng 6 mảnh càng ở y ~400 trên sheet, cần căn khớp vào thân).
 3. **Nén atlas.** Lượng tử hoá palette khi build, hoặc tách atlas boss ra file riêng và chỉ nạp khi vào sân boss.
 4. **Âm thanh.** Nếu có file âm thanh gốc (local), thêm bộ nạp theo tên sự kiện và giữ âm tổng hợp làm dự phòng.
 5. **Mở rộng.**

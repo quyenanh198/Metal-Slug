@@ -45,6 +45,7 @@ function newPlayer(x) {
 
 const ev = (g, name, data = {}) => g.events.push({ name, ...data });
 const alive = (e) => e.state !== 'dead';
+const hits = (e, x, y) => Math.abs(e.x - x) < (e.hw ?? 10) && y > e.y - (e.hh ?? 38) && y < e.y;
 
 export function startGame(g) {
   Object.assign(g, createGame(g.seed), { phase: 'playing' });
@@ -102,6 +103,7 @@ function runScript(g) {
     const s = SCRIPT[g.scriptIndex++];
     if (s.type === 'rebel') spawnRebel(g, s.x, s.mode, s.facing);
     else if (s.type === 'crab') spawnCrab(g, s.x, s.facing ?? -1);
+    else if (s.type === 'bigcrab') spawnBigCrab(g, s.x);
     else if (s.type === 'slug') g.vehicle = { x: s.x, y: groundAt(s.x), hp: SLUG.hp, cool: 0 };
     else if (s.type === 'pow') g.prisoners.push({ id: g.nextId++, x: s.x, y: groundAt(s.x), state: 'tied', t: 0, drop: s.drop, facing: -1 });
     else if (s.type === 'item') spawnItem(g, s.kind, s.x, groundAt(s.x));
@@ -277,7 +279,7 @@ function stepRiding(g, p, input, pressed) {
 
   if (p.enterT <= 0 && input.shoot && p.cooldown <= 0) {
     // point blank: an enemy pressed against the hull is hit straight away (the on-foot knife rule, tank style)
-    const close = g.enemies.find((e) => alive(e) && Math.abs(e.x - p.x) < 24 && Math.abs(e.y - p.y) < 24);
+    const close = g.enemies.find((e) => alive(e) && Math.abs(e.x - p.x) < 14 + (e.hw ?? 10) && Math.abs(e.y - p.y) < 24);
     const m = slugMuzzle(p);
     if (close) killEnemy(g, close, 'rebel.death', 1);
     else g.bullets.push({ id: g.nextId++, from: 'p', kind: 'hmg', x: m.x, y: m.y, vx: Math.cos(p.gun) * 9, vy: Math.sin(p.gun) * 9, life: 90 });
@@ -306,7 +308,7 @@ export function muzzle(p) {
 function attack(g) {
   const p = g.player;
   // knife when a rebel is in reach (arcade auto-melee)
-  const near = g.enemies.find((e) => alive(e) && Math.abs(e.x - p.x) < 26 && Math.abs(e.y - p.y) < 24);
+  const near = g.enemies.find((e) => alive(e) && Math.abs(e.x - p.x) < 16 + (e.hw ?? 10) && Math.abs(e.y - p.y) < 24);
   if (near && !p.aimUp) {
     p.action = 'knife'; p.actionT = 0; p.cooldown = 14;
     near.facing = Math.sign(p.x - near.x) || 1;
@@ -323,7 +325,7 @@ function attack(g) {
     g.effects.push({ anim: 'fx.boom.small', x: m.x + vx * 18, y: m.y + 8 + vy * 18, t: 0 });
     for (const e of g.enemies) {
       if (!alive(e)) continue;
-      const dx = (e.x - m.x) * vx, dy = e.y - 18 - m.y;
+      const dx = (e.x - m.x) * vx - (e.hw ?? 10) + 10, dy = e.y - (e.hh ?? 38) / 2 - m.y;
       if ((vx && dx > -4 && dx < 70 && Math.abs(dy) < 30) || (vy && Math.abs(e.x - m.x) < 26 && dy < 0 && dy > -80)) killEnemy(g, e, 'rebel.death', 3);
     }
     const b = g.boss;
@@ -382,7 +384,7 @@ function stepActors(g) {
     if (b.from === 'p') {
       for (const e of g.enemies) {
         if (!alive(e) || b.life <= 0) continue;
-        if (Math.abs(e.x - b.x) < 10 && b.y > e.y - 38 && b.y < e.y) {
+        if (hits(e, b.x, b.y)) {
           if (b.kind === 'rocket') explode(g, b.x, b.y, 28, 'p', 'fx.boom.medium');
           else killEnemy(g, e);
           b.life = 0;
@@ -406,7 +408,7 @@ function stepActors(g) {
     gr.x += gr.vx; gr.y += gr.vy;
     const wet = g.arena && inSea(gr.x);
     const gy = wet ? ARENA.waterY : groundAt(gr.x);
-    const hitEnemy = gr.from === 'p' && (g.enemies.some((e) => alive(e) && Math.abs(e.x - gr.x) < 10 && gr.y > e.y - 36 && gr.y < e.y) || inBoss(g, gr.x, gr.y));
+    const hitEnemy = gr.from === 'p' && (g.enemies.some((e) => alive(e) && hits(e, gr.x, gr.y)) || inBoss(g, gr.x, gr.y));
     const p = g.player;
     const hitPlayer = gr.from === 'e' && gr.kind && !p.dead && Math.abs(p.x - gr.x) < 10 && gr.y > p.y - 34 && gr.y < p.y;
     if (wet && gr.y >= gy && !hitEnemy) {
@@ -423,8 +425,8 @@ function stepActors(g) {
   g.grenades = g.grenades.filter((gr) => !gr.done);
 
   if (g.boss) stepBoss(g, g.boss);
-  for (const e of g.enemies) (e.kind === 'crab' ? stepCrab : stepRebel)(g, e);
-  g.enemies = g.enemies.filter((e) => !(e.state === 'dead' && e.t > (e.kind === 'crab' ? 110 : 80)) && e.x > g.camX - 120);
+  for (const e of g.enemies) (e.kind === 'crab' ? stepCrab : e.kind === 'bigcrab' ? stepBigCrab : stepRebel)(g, e);
+  g.enemies = g.enemies.filter((e) => !(e.state === 'dead' && e.t > ({ crab: 110, bigcrab: 150 }[e.kind] ?? 80)) && e.x > g.camX - 120);
 
   for (const pw of g.prisoners) stepPrisoner(g, pw);
   g.prisoners = g.prisoners.filter((pw) => !(pw.state === 'run' && pw.x < g.camX - 40) && pw.x > g.camX - 200);
@@ -476,7 +478,7 @@ function explode(g, x, y, radius, from, anim) {
   g.effects.push({ anim, x, y, t: 0 });
   ev(g, 'explode', { big: radius > 24 });
   if (from === 'p') {
-    for (const e of g.enemies) if (alive(e) && Math.abs(e.x - x) < radius && Math.abs(e.y - 18 - y) < radius + 18) killEnemy(g, e, 'rebel.death', 4);
+    for (const e of g.enemies) if (alive(e) && Math.abs(e.x - x) < radius + (e.hw ?? 10) - 10 && Math.abs(e.y - (e.hh ?? 38) / 2 - y) < radius + (e.hh ?? 38) / 2) killEnemy(g, e, 'rebel.death', 4);
     if (g.boss && inBoss(g, Math.min(x + radius, Math.max(x - radius, g.boss.x)), y)) hitBoss(g, radius >= 28 ? 6 : 3);
   } else {
     const p = g.player;
@@ -490,14 +492,72 @@ function killEnemy(g, e, anim = 'rebel.death', dmg = 1) {
   if (e.hp !== undefined) {
     e.hp -= dmg; e.flash = 4;
     if (e.hp > 0) { ev(g, 'enemyHit'); return; }
-    anim = 'crab.death';
+    anim = e.kind === 'bigcrab' ? 'bigcrab.death' : 'crab.death';
   }
   e.state = 'dead'; e.t = 0; e.deathAnim = anim;
-  g.score += e.kind === 'crab' ? 300 : 100;
+  g.score += { crab: 300, bigcrab: 3000 }[e.kind] ?? 100;
   ev(g, 'enemyDie');
 }
 
 // Chowmein Conga: a crab that scuttles at Marco and swipes a claw that throws up a sand blast.
+export const BIGCRAB_HP = 40;
+// Ohumein Conga: the giant crab. It sidles in, slams a long claw at close range and spits a spread of bubbles that
+// burst on contact. Big hit box; dies sinking into the sand.
+export function spawnBigCrab(g, x) {
+  const e = { id: g.nextId++, kind: 'bigcrab', x, y: groundAt(x), facing: -1, state: 'enter', t: 0, hp: BIGCRAB_HP, hw: 40, hh: 74, flash: 0, cool: 40, deathAnim: 'bigcrab.death' };
+  g.enemies.push(e);
+  return e;
+}
+
+function stepBigCrab(g, e) {
+  const p = g.player;
+  e.t++;
+  if (e.flash > 0) e.flash--;
+  if (e.state === 'dead') return;
+  e.y = groundAt(e.x);
+  const dx = p.x - e.x, dist = Math.abs(dx);
+  switch (e.state) {
+    case 'enter': // walk on from the right edge
+      e.x -= 0.6;
+      if (e.x < g.camX + SCREEN_W - 60) { e.state = 'idle'; e.t = 0; }
+      break;
+    case 'idle':
+      e.facing = Math.sign(dx) || e.facing;
+      if (--e.cool > 0 || p.dead) break;
+      e.t = 0;
+      if (dist < 80) e.state = 'swing';
+      else if (g.rand() < 0.55) e.state = 'spit';
+      else { e.state = 'walk'; e.cool = 70; }
+      break;
+    case 'walk':
+      e.facing = Math.sign(dx) || e.facing;
+      e.x += e.facing * 0.5;
+      e.x = Math.min(e.x, g.camX + SCREEN_W - 40);
+      if (--e.cool <= 0 || dist < 70) { e.state = 'idle'; e.cool = 10; }
+      break;
+    case 'swing':
+      // the claw lands on the 12th frame of the 20 fps swing and reaches about 100 px ahead
+      if (e.t === 36) {
+        ev(g, 'bigcrabSlam');
+        if (!p.dead && p.invuln <= 0 && Math.sign(dx) === e.facing && dist < 105 && Math.abs(p.y - e.y) < 40) killPlayer(g);
+      }
+      if (e.t > 60) { e.state = 'idle'; e.t = 0; e.cool = 50 + Math.floor(g.rand() * 40); }
+      break;
+    case 'spit':
+      if (e.t === 24) {
+        // three bubbles drift down around where Marco stands, each a little slower than the last
+        for (let i = 0; i < 3; i++) {
+          const x0 = e.x + e.facing * 30, y0 = e.y - 58, tx = p.x + (i - 1) * 28, flight = 70 + i * 16, vy = -1.8;
+          const a = (2 * (groundAt(tx) - y0 - vy * flight)) / (flight * flight);
+          g.grenades.push({ id: g.nextId++, from: 'e', kind: 'bubble', x: x0, y: y0, vx: (tx - x0) / flight, vy, a, bounces: 1, t: 0, radius: 12, anim: 'bigcrab.pop' });
+        }
+        ev(g, 'bubble');
+      }
+      if (e.t > 40) { e.state = 'idle'; e.t = 0; e.cool = 60 + Math.floor(g.rand() * 40); }
+      break;
+  }
+}
+
 export const CRAB_HP = 6;
 export function spawnCrab(g, x, facing = -1) {
   const e = { id: g.nextId++, kind: 'crab', x, y: groundAt(x), facing, state: 'idle', t: 0, hp: CRAB_HP, flash: 0, cool: 0, deathAnim: 'crab.death' };
@@ -717,4 +777,4 @@ function stepCamera(g) {
 }
 
 // Exposed for tests
-export const _internal = { enterSlug, exitSlug, hitSlug, killPlayer, killEnemy, explode, collect, freePrisoner, enterArena, hitBoss };
+export const _internal = { stepBigCrab, enterSlug, exitSlug, hitSlug, killPlayer, killEnemy, explode, collect, freePrisoner, enterArena, hitBoss };

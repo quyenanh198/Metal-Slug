@@ -34,6 +34,7 @@ npm run dev      # http://localhost:5174 (also reachable on the LAN)
 - The SV-001 Metal Slug waits at the end of the beach: walk into it to drive. The hull tilts on slopes and squats
   when you hold down. Its vulcan swings toward where you aim,
   the cannon fires shells (uses bombs), and hits wear down its 3-point armour before it blows up and Marco bails out.
+- Ohumein Conga, the giant crab, guards the end of the beach: a long claw slam up close and bubbles from range.
 - Chowmein Conga crabs on the beach and the wreck take several hits and swipe sand with a claw.
 - P.O.W.s are freed by touch or gunfire, walk over, hand over an item, salute and run off.
 - The camera only scrolls forward and stops at enemy waves until they are cleared ("GO").

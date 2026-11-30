@@ -106,9 +106,11 @@ function drawActors(ctx, assets, g, camX, camY) {
 
   // rebels (sheet faces left)
   for (const e of g.enemies) {
-    if (e.state === 'dead' && e.kind !== 'crab' && e.t > 50 && Math.floor(e.t / 3) % 2) continue;
-    if (e.kind === 'crab') {
-      const name = { idle: 'crab.idle', walk: 'crab.walk', attack: 'crab.attack', dead: 'crab.death' }[e.state];
+    if (e.state === 'dead' && !e.kind && e.t > 50 && Math.floor(e.t / 3) % 2) continue;
+    if (e.kind) {
+      const name = e.kind === 'bigcrab'
+        ? { enter: 'bigcrab.walk', idle: 'bigcrab.idle', walk: 'bigcrab.walk', swing: 'bigcrab.swing', spit: 'bigcrab.spit', dead: 'bigcrab.death' }[e.state]
+        : { idle: 'crab.idle', walk: 'crab.walk', attack: 'crab.attack', dead: 'crab.death' }[e.state];
       if (e.flash > 0) ctx.filter = 'brightness(1.9)';
       drawAnim(ctx, assets, name, sec(e.t), ...at(e.x, e.y), e.facing > 0);
       ctx.filter = 'none';
@@ -133,6 +135,7 @@ function drawActors(ctx, assets, g, camX, camY) {
   for (const gr of g.grenades) {
     const [x, y] = at(gr.x, gr.y);
     if (gr.kind === 'fireball') drawAnim(ctx, assets, 'hermit.fireball', sec(gr.t), x, y);
+    else if (gr.kind === 'bubble') drawAnim(ctx, assets, 'bigcrab.bubble', sec(gr.t), x, y);
     else if (gr.kind === 'cshell') drawAnim(ctx, assets, 'slug.shell', sec(gr.t), x, y);
     else if (gr.kind === 'shell') {
       // ten frames turn the shell from flying level to nose-down as it falls

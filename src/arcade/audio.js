@@ -54,6 +54,8 @@ class ArcadeAudio {
     else if (ev === 'slugDestroyed') [220, 165, 110].forEach((f, i) => setTimeout(() => this._tone(f, 0.25, 'sawtooth', 0.14, f / 2), i * 150));
     else if (ev === 'splash') this._tone(700, 0.2, 'triangle', 0.06, 200);
     else if (ev === 'casing') this._tone(2400, 0.03, 'triangle', 0.02, 1800);
+    else if (ev === 'bigcrabSlam') this._tone(120, 0.25, 'square', 0.14, 50);
+    else if (ev === 'bubble') [520, 640, 760].forEach((f, i) => setTimeout(() => this._tone(f, 0.08, 'sine', 0.06, f * 1.5), i * 60));
     else if (ev === 'jump') this._tone(260, 0.08, 'triangle', 0.06, 520);
     else if (ev === 'bossShoot') this._tone(200, 0.25, 'sawtooth', 0.12, 520);
     else if (ev === 'bossCannon') this._tone(70, 0.4, 'sawtooth', 0.2, 30);
