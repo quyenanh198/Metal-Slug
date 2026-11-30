@@ -40,7 +40,17 @@ function drawMission(ctx, assets, g, camX, camY) {
   const far = assets.layers['m1.far'];
   const farX = -Math.round(camX * 0.3), farY = -88 - Math.round(camY * 0.35);
   ctx.drawImage(far, farX, farY);
-  drawFrame(ctx, assets, 'm1.sea', frameAt(assets.anims['m1.sea'], sec(g.frame)), farX, farY + 225);
+  // when the camera rides high the panorama ends above the screen bottom: stretch its last row down so no sky shows
+  if (farY + far.height < SCREEN_H) ctx.drawImage(far, 0, far.height - 1, far.width, 1, farX, farY + far.height, far.width, SCREEN_H - farY - far.height);
+  // the animated sea band covers the open sea at the left of the panorama; its last 65 px are a dark shadow that
+  // does not match the panorama behind it, so it stops at 640 px and fades out over its last 60 px
+  const sea = assets.anims['m1.sea'].frames[frameAt(assets.anims['m1.sea'], sec(g.frame))];
+  ctx.drawImage(assets.atlas, sea.x, sea.y, 580, sea.h, farX, farY + 225, 580, sea.h);
+  for (let k = 0; k < 6; k++) {
+    ctx.globalAlpha = 1 - (k + 1) / 7;
+    ctx.drawImage(assets.atlas, sea.x + 580 + k * 10, sea.y, 10, sea.h, farX + 580 + k * 10, farY + 225, 10, sea.h);
+  }
+  ctx.globalAlpha = 1;
 
   // deep water under the ground pieces shows through their transparent gaps
   ctx.fillStyle = '#1f4f4f';
@@ -49,6 +59,8 @@ function drawMission(ctx, assets, g, camX, camY) {
   for (const piece of PIECES) {
     const sx = piece.x - camX;
     if (sx > SCREEN_W || sx + piece.w < 0) continue;
+    // water: [x0, x1, y] (piece-local) = open water drawn behind the piece, e.g. the swamp under a bridge
+    if (piece.water) { const [x0, x1, wy] = piece.water; ctx.fillRect(sx + x0, pieceTop(piece) + wy - camY, x1 - x0, SCREEN_H); }
     ctx.drawImage(assets.layers[piece.layer], sx, pieceTop(piece) - camY);
   }
 }

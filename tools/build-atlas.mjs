@@ -51,6 +51,21 @@ for (const a of ANIMS) {
       const lx = xx - x, ly = yy - y;
       if (lx >= 0 && ly >= 0 && lx < w && ly < h) img.data[(ly * w + lx) * 4 + 3] = 0;
     }
+    // fillBelow = [x0, x1, fromY] (layer-local): the sheet art stops short of the bottom edge in places; fill the gap
+    // under the ground in those columns by repeating the texture 24 rows higher, so no sky shows through below the sand
+    if (a.fillBelow) {
+      const [x0, x1, fromY] = a.fillBelow, P = 24;
+      for (let xx = x0; xx < Math.min(x1, w); xx++) {
+        let solid = false;
+        for (let yy = fromY; yy < h; yy++) {
+          const di = (yy * w + xx) * 4;
+          if (img.data[di + 3]) { solid = true; continue; }
+          if (!solid || yy < P) continue;
+          const si = ((yy - P) * w + xx) * 4;
+          for (let k = 0; k < 4; k++) img.data[di + k] = img.data[si + k];
+        }
+      }
+    }
     fs.writeFileSync(path.join(OUT_DIR, a.out), PNG.sync.write(img));
     layers[a.name] = { file: a.out, w, h };
     continue;

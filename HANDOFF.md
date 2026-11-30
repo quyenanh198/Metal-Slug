@@ -63,6 +63,7 @@ Lock `final` → chuyển cảnh (`g.transition`) → `enterArena` → boss → 
 - **Sheet gốc:**
   - Mỗi hàng sprite có một dòng chữ nhãn ngay phía trên. `region` phải bắt đầu dưới dòng nhãn đó.
   - Sheet Mission 1 có nền hồng `[248,0,248]`, phải khai báo `bg` rõ ràng.
+- **Nền:** sheet gốc vẽ thiếu phần sát đáy ở bãi biển và xác tàu; `fillBelow: [x0, x1, fromY]` lấp chỗ trống dưới mặt đất bằng vân phía trên. `water` trên một piece (level.js) vẽ nước phía sau (dưới cầu). Tranh nền xa được kéo dài dòng cuối xuống đáy màn hình khi camera lên cao; dải biển chuyển động chỉ vẽ 640 px đầu và mờ dần (phần cuối của nó là bóng tối không khớp tranh nền).
 - **Manifest:** `cellBg` lấy màu nền theo từng ô; `extraBg` bỏ thêm màu nền khác (vd. trắng); `flood` chỉ xoá nền nối với mép khung (giữ phần sáng cùng màu bên trong); `trimX` cắt cột trống hai bên. `sortX` giữ thứ tự khung từ trái sang phải. `pick` chọn khung con. `out` xuất ra layer PNG riêng cho nền lớn.
 - **Neo khung:** mặc định neo ở đáy-giữa (chân). Dùng `anchor: 'center'` cho đạn và `'topleft'` cho font.
 - **Thay đổi luật chơi:** thêm test trong `tests/arcade.test.js`. Bot ở cuối file phải luôn hoàn thành màn.
@@ -76,7 +77,6 @@ Lock `final` → chuyển cảnh (`g.transition`) → `enterArena` → boss → 
 - Bầu trời sân boss được kéo giãn từ dòng chân trời của nền, nên hơi có sọc dọc.
 - Sheet gốc không có sprite người lái SV-001 (sheet Marco chỉ có cho các xe khác), nên không hiện Marco trong khoang lái.
 - Vị trí đậu xe SV-001 (cuối bãi biển) là chọn để xe đi qua các đoạn dốc, chưa đối chiếu bản gốc.
-- Ở cuối bãi biển, sát chân dốc xác tàu, đáy màn hình lộ một dải xanh nhạt (ảnh nền m1_beach bị thủng); lỗi có sẵn, chưa sửa.
 - Shotgun chưa có sprite riêng. Lựu đạn của Marco vẽ bằng code.
 - Âm thanh là tiếng tổng hợp; thư mục không có file âm thanh gốc.
 - Tên vũ khí khi nhặt (HEAVY MACHINE GUN…) vẫn là font điểm phóng to; arcade chỉ đọc bằng giọng.

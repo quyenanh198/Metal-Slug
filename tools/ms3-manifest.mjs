@@ -161,8 +161,8 @@ export const ANIMS = [
   // Mission 1 scenery (separate images): far sky/sea panorama, animated sea band, and three ground pieces
   { name: 'm1.far', sheet: M1, region: [0, 0, 1745, 274], out: 'm1_far.png' },
   { name: 'm1.sea', sheet: M1, region: [1, 276, 707, 393], fps: 8, minW: 600, anchor: 'topleft' },
-  { name: 'm1.beach', sheet: M1, region: [0, 1196, 1610, 209], out: 'm1_beach.png', erase: [[1528, 1196, 82, 72]] },
-  { name: 'm1.ship', sheet: M1, region: [1614, 858, 1866, 226], out: 'm1_ship.png' },
+  { name: 'm1.beach', sheet: M1, region: [0, 1196, 1610, 209], out: 'm1_beach.png', erase: [[1528, 1196, 82, 72]], fillBelow: [0, 1610, 150] },
+  { name: 'm1.ship', sheet: M1, region: [1614, 858, 1866, 226], out: 'm1_ship.png', fillBelow: [0, 1866, 150] },
   { name: 'm1.jungle', sheet: M1, region: [3481, 878, 1190, 206], out: 'm1_jungle.png' },
 
   // Boss stage: sunset sea backdrop and the Slug Transport Ferry Marco fights from (intact and damaged rows)
