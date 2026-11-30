@@ -1,5 +1,5 @@
 // Metal Slug 3 style rules, Mission 1. Pure logic (no DOM): fixed 60 Hz steps, units are pixels and frames.
-import { ARENA, groundAt, LEVEL_END, LEVEL_START, pieceAt, SCREEN_W, SCRIPT } from './level.js';
+import { ARENA, groundAt, inSea, LEVEL_END, LEVEL_START, pieceAt, SCREEN_W, SCRIPT } from './level.js';
 
 export const FPS = 60;
 const GRAVITY = 0.28;
@@ -382,11 +382,17 @@ function stepActors(g) {
     gr.t++;
     gr.vy += gr.a ?? (gr.from === 'p' ? 0.2 : 0.16);
     gr.x += gr.vx; gr.y += gr.vy;
-    const gy = groundAt(gr.x);
+    const wet = g.arena && inSea(gr.x);
+    const gy = wet ? ARENA.waterY : groundAt(gr.x);
     const hitEnemy = gr.from === 'p' && (g.enemies.some((e) => alive(e) && Math.abs(e.x - gr.x) < 10 && gr.y > e.y - 36 && gr.y < e.y) || inBoss(g, gr.x, gr.y));
     const p = g.player;
     const hitPlayer = gr.from === 'e' && gr.kind && !p.dead && Math.abs(p.x - gr.x) < 10 && gr.y > p.y - 34 && gr.y < p.y;
-    if (gr.y >= gy || hitEnemy || hitPlayer) {
+    if (wet && gr.y >= gy && !hitEnemy) {
+      // fell short into the sea: a splash instead of a blast
+      gr.done = true;
+      g.effects.push({ anim: gr.kind === 'shell' || gr.kind === 'cshell' ? 'fx.splash.large' : 'fx.splash.medium', x: gr.x, y: ARENA.waterY + 2, t: 0 });
+      ev(g, 'splash');
+    } else if (gr.y >= gy || hitEnemy || hitPlayer) {
       gr.y = Math.min(gr.y, gy);
       if (gr.from === 'p' && gr.bounces === 0 && !hitEnemy) { gr.bounces = 1; gr.vy = -1.6; gr.vx *= 0.6; }
       else { gr.done = true; explode(g, gr.x, gr.y, gr.radius ?? (gr.from === 'p' ? 32 : 18), gr.from, gr.anim ?? (gr.from === 'p' ? 'fx.boom.grenade' : 'fx.boom.small')); }
@@ -603,6 +609,11 @@ function stepBoss(g, b) {
   b.t++;
   if (b.flash > 0) b.flash--;
   const next = () => { b.state = 'walk'; b.t = 0; b.goal = ARENA.x + (b.goal > ARENA.x + 55 ? 40 : 70); };
+  const splash = (anim, spread) => g.effects.push({ anim, x: b.x + (g.rand() - 0.5) * spread, y: ARENA.waterY + 2, t: 0 });
+  // wading: spray kicks up around its legs
+  if ((b.state === 'enter' || b.state === 'walk') && g.frame % 18 === 0) splash('fx.splash.small', 130);
+  // badly hurt: smoke pours off the shell
+  if (b.phase2 && b.state !== 'defeat' && g.frame % 26 === 0) g.effects.push({ anim: 'fx.smoke', x: b.x - 40 + g.rand() * 100, y: b.y - 196 + g.rand() * 50, t: 0 });
   switch (b.state) {
     case 'enter':
       b.x += 0.8;
@@ -610,7 +621,8 @@ function stepBoss(g, b) {
       break;
     case 'walk':
       if (Math.abs(b.goal - b.x) > 0.5) b.x += Math.sign(b.goal - b.x) * 0.4;
-      if (b.t > 80) {
+      // it attacks more often the more it is hurt: 80 frames between attacks at full health, 40 near the end
+      if (b.t > 40 + Math.round((40 * b.hp) / BOSS_HP)) {
         b.t = 0;
         if (!b.phase2 && b.hp <= BOSS_HP / 2) { b.state = 'deploy'; ev(g, 'bossDeploy'); }
         else b.state = b.phase2 && b.volley++ % 3 !== 2 ? 'cshoot' : 'shoot';
@@ -626,7 +638,8 @@ function stepBoss(g, b) {
       break;
     case 'cshoot':
       // the deployed cannon fires a heavy shell that tips over and drops on Marco
-      if (b.t === 24 && !p.dead) { lob(g, 'shell', b.x + 96, b.y - 112, p.x + (g.rand() - 0.5) * 40, 60, -3.6); ev(g, 'bossCannon'); }
+      // a second shell follows once it is below a quarter health; shells can fall short into the sea
+      if ((b.t === 24 || (b.t === 42 && b.hp <= BOSS_HP / 4)) && !p.dead) { lob(g, 'shell', b.x + 96, b.y - 112, p.x + (g.rand() - 0.7) * 70, 60, -3.6); ev(g, 'bossCannon'); }
       if (b.t > 60) next();
       break;
     case 'defeat':
@@ -635,6 +648,7 @@ function stepBoss(g, b) {
         ev(g, 'explode', { big: true });
       }
       if (b.t > 150) b.y += 0.6; // sinks under the waves
+      if (b.t > 150 && b.t % 16 === 0) splash('fx.splash.large', 150);
       if (b.t === 300) { g.phase = 'complete'; g.phaseT = 0; g.banner = { text: 'MISSION COMPLETE', t: 600, t0: 600 }; g.score += g.pows * 1000; ev(g, 'missionComplete'); }
       break;
   }
