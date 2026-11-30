@@ -1,7 +1,7 @@
 // Draws the game state onto the 304x224 arcade canvas.
 import { drawAnim, drawBigCentered, drawContinueDigit, drawFrame, drawText, frameAt, textWidth } from './assets.js';
 import { ARENA, GROUND_BASE, PIECES, SCREEN_H, SCREEN_W, groundAt, pieceTop } from './level.js';
-import { FPS, SLUG, WEAPONS } from './game.js';
+import { FPS, SLUG, WEAPONS, slugPivot } from './game.js';
 
 const sec = (frames) => frames / FPS;
 // Marco's upper body sits on the legs: offset of the upper sprite's bottom-centre from the feet anchor.
@@ -40,7 +40,17 @@ function drawMission(ctx, assets, g, camX, camY) {
   const far = assets.layers['m1.far'];
   const farX = -Math.round(camX * 0.3), farY = -88 - Math.round(camY * 0.35);
   ctx.drawImage(far, farX, farY);
-  drawFrame(ctx, assets, 'm1.sea', frameAt(assets.anims['m1.sea'], sec(g.frame)), farX, farY + 225);
+  // when the camera rides high the panorama ends above the screen bottom: stretch its last row down so no sky shows
+  if (farY + far.height < SCREEN_H) ctx.drawImage(far, 0, far.height - 1, far.width, 1, farX, farY + far.height, far.width, SCREEN_H - farY - far.height);
+  // the animated sea band covers the open sea at the left of the panorama; its last 65 px are a dark shadow that
+  // does not match the panorama behind it, so it stops at 640 px and fades out over its last 60 px
+  const sea = assets.anims['m1.sea'].frames[frameAt(assets.anims['m1.sea'], sec(g.frame))];
+  ctx.drawImage(assets.atlas, sea.x, sea.y, 580, sea.h, farX, farY + 225, 580, sea.h);
+  for (let k = 0; k < 6; k++) {
+    ctx.globalAlpha = 1 - (k + 1) / 7;
+    ctx.drawImage(assets.atlas, sea.x + 580 + k * 10, sea.y, 10, sea.h, farX + 580 + k * 10, farY + 225, 10, sea.h);
+  }
+  ctx.globalAlpha = 1;
 
   // deep water under the ground pieces shows through their transparent gaps
   ctx.fillStyle = '#1f4f4f';
@@ -49,6 +59,8 @@ function drawMission(ctx, assets, g, camX, camY) {
   for (const piece of PIECES) {
     const sx = piece.x - camX;
     if (sx > SCREEN_W || sx + piece.w < 0) continue;
+    // water: [x0, x1, y] (piece-local) = open water drawn behind the piece, e.g. the swamp under a bridge
+    if (piece.water) { const [x0, x1, wy] = piece.water; ctx.fillRect(sx + x0, pieceTop(piece) + wy - camY, x1 - x0, SCREEN_H); }
     ctx.drawImage(assets.layers[piece.layer], sx, pieceTop(piece) - camY);
   }
 }
@@ -137,8 +149,8 @@ function drawActors(ctx, assets, g, camX, camY) {
   // spent casings: tumble in the air, lie still on the ground, blink before they vanish
   for (const c of g.casings) {
     if (c.restT > 30 && Math.floor(c.restT / 3) % 2) continue;
-    const anim = assets.anims['fx.casing'];
-    const f = anim.frames[c.restT ? 4 : frameAt(anim, sec(c.t))];
+    const anim = assets.anims[c.anim ?? 'fx.casing'];
+    const f = anim.frames[c.restT ? Math.min(4, anim.frames.length - 1) : frameAt(anim, sec(c.t))];
     const [x, y] = at(c.x, c.y - (c.restT ? 2 * c.size : 0));
     ctx.drawImage(assets.atlas, f.x, f.y, f.w, f.h, Math.round(x - (f.w * c.size) / 2), Math.round(y - (f.h * c.size) / 2), f.w * c.size, f.h * c.size);
   }
@@ -177,11 +189,20 @@ function drawPlayer(ctx, assets, g, at) {
 function drawSlug(ctx, assets, g, x, y, p) {
   let name = 'slug.idle', t = p ? g.frame : 0, reverse = false;
   if (p) {
+    const tilt = { 2: '.up2', 1: '.up1', '-1': '.down1', '-2': '.down2' }[p.slope] ?? '';
     if (p.enterT > 0) { name = 'slug.enter'; t = 22 - p.enterT; }
+    else if (p.hitT > 0) { name = 'slug.hit'; t = SLUG.hitFrames - p.hitT; }
     else if (!p.grounded) { name = 'slug.jump'; t = p.airT; }
+    else if (p.crouchT > 0) {
+      // squatting down / standing back up runs the 9-frame squat forwards / backwards
+      if (p.crouchT < SLUG.crouchFrames || !p.crouch) { name = 'slug.crouch'; t = p.crouchT; }
+      else if (p.moving) { name = 'slug.crouch.drive'; t = p.walkT; reverse = p.facing < 0; }
+      else name = 'slug.crouch.idle';
+    }
     else if (p.landT > 0) { name = 'slug.land'; t = 12 - p.landT; }
     else if (p.action === 'cannon') { name = 'slug.fire'; t = p.actionT; }
-    else if (p.moving) { name = 'slug.drive'; t = p.walkT; reverse = p.facing < 0; }
+    else if (p.moving) { name = 'slug.drive' + tilt; t = p.walkT; reverse = p.facing < 0; }
+    else name = 'slug.idle' + tilt;
   }
   const anim = assets.anims[name];
   let i = frameAt(anim, sec(t));
@@ -193,7 +214,9 @@ function drawSlug(ctx, assets, g, x, y, p) {
   const f = assets.anims['slug.vulcan'].frames[k];
   const a = ((k - 12) * Math.PI) / 16, dx = Math.cos(a), dy = Math.sin(a);
   const reach = (f.w / 2) * Math.abs(dx) + (f.h / 2) * Math.abs(dy) - 6;
-  drawFrame(ctx, assets, 'slug.vulcan', k, x + SLUG.pivot.x + dx * reach, y + SLUG.pivot.y + dy * reach);
+  const hub = p ? slugPivot(p) : null;
+  const ox = hub ? hub.x - p.x : SLUG.pivot.x, oy = hub ? hub.y - p.y : SLUG.pivot.y;
+  drawFrame(ctx, assets, 'slug.vulcan', k, x + ox + dx * reach, y + oy + dy * reach);
 }
 
 function drawPineapple(ctx, x, y, t) {

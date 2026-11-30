@@ -10,7 +10,7 @@ export const PIECES = [
     ground: [[0, 160], [290, 160], [330, 163], [450, 152], [560, 143], [680, 140], [760, 132], [860, 137], [930, 152], [990, 166], [1100, 178], [1200, 174], [1330, 166], [1450, 161], [1610, 163]]
   },
   {
-    layer: 'm1.ship', x: 1610, w: 1866, h: 226, dy: 20,
+    layer: 'm1.ship', x: 1610, w: 1866, h: 226, dy: 20, water: [1440, 1866, 168],
     ground: [[0, 160], [190, 156], [215, 128], [260, 104], [300, 80], [420, 62], [560, 66], [700, 78], [830, 96], [960, 122], [1040, 142], [1440, 146], [1470, 196], [1866, 196]]
   },
   {
@@ -85,6 +85,8 @@ export const SCRIPT = [
   { at: 900, type: 'pow', x: 1180, drop: 'chicken' },
   { at: 1050, type: 'rebel', mode: 'chat', x: 1320, facing: -1 },
   { at: 1050, type: 'rebel', mode: 'chat', x: 1350, facing: 1 },
+  // the SV-001 Metal Slug waits at the end of the beach, so it climbs and drops over the wrecked ship
+  { at: 1150, type: 'slug', x: 1480 },
   { at: 1300, type: 'rebel', mode: 'grenadier', x: 1620, facing: -1 },
   { at: 1500, type: 'pow', x: 1780, drop: 'R' },
   { at: 1650, type: 'rebel', mode: 'grenadier', x: 1960, facing: -1 },
@@ -99,8 +101,6 @@ export const SCRIPT = [
   { at: 2600, type: 'rebel', mode: 'charge', x: 2900, facing: -1 },
   { at: 2650, type: 'rebel', mode: 'charge', x: 2950, facing: -1 },
   { at: 3000, type: 'pow', x: 3300, drop: 'fish' },
-  // the SV-001 Metal Slug waits at the edge of the jungle
-  { at: 3200, type: 'slug', x: 3540 },
   { at: 3300, type: 'rebel', mode: 'chat', x: 3600, facing: -1 },
   { at: 3300, type: 'rebel', mode: 'grenadier', x: 3650, facing: -1 },
   { at: 3600, type: 'rebel', mode: 'charge', x: 3900, facing: -1 },
