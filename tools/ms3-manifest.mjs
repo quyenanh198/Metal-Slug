@@ -98,6 +98,19 @@ export const ANIMS = [
   // SV-001 Metal Slug, "normal angle" body (faces right; it reverses rather than turning round). Marco rides inside.
   { name: 'slug.idle', sheet: SLUG, region: [0, 20, 210, 62], fps: 8, sortX: true, minW: 40 },
   { name: 'slug.drive', sheet: SLUG, region: [0, 95, 1330, 62], fps: 30, sortX: true, minW: 40 },
+  // the hull tilted for slopes: up1/up2 = nose raised (ground rising to the right), down1/down2 = nose lowered
+  ...[['up1', 2103, 2180, 64, 70], ['up2', 4020, 4100, 68, 68], ['down1', 6328, 6407, 66, 66], ['down2', 8255, 8340, 72, 72]].flatMap(([k, iy, dy, ih, dh]) => [
+    { name: `slug.idle.${k}`, sheet: SLUG, region: [0, iy, 240, ih], fps: 8, sortX: true, minW: 40 },
+    { name: `slug.drive.${k}`, sheet: SLUG, region: [0, dy, 1420, dh], fps: 30, sortX: true, minW: 40 }
+  ]),
+  // crouching: the hull squats (9 frames), then idles / drives low
+  { name: 'slug.crouch', sheet: SLUG, region: [0, 872, 640, 64], fps: 30, loop: false, sortX: true, minW: 40 },
+  { name: 'slug.crouch.idle', sheet: SLUG, region: [0, 1010, 260, 46], fps: 8, sortX: true, minW: 40 },
+  { name: 'slug.crouch.drive', sheet: SLUG, region: [0, 1068, 1530, 46], fps: 30, sortX: true, minW: 40 },
+  // taking a hit: sparks fly and the hull rocks back
+  { name: 'slug.hit', sheet: SLUG, region: [0, 1549, 960, 70], fps: 24, loop: false, sortX: true, minW: 40 },
+  // when the tank is destroyed its vulcan mount spins off
+  { name: 'slug.debris', sheet: SLUG, region: [0, 16218, 500, 38], fps: 20, sortX: true, minW: 10, anchor: 'center' },
   { name: 'slug.fire', sheet: SLUG, region: [0, 437, 650, 62], fps: 30, loop: false, sortX: true, minW: 40 },
   { name: 'slug.jump', sheet: SLUG, region: [0, 572, 250, 76], fps: 12, loop: false, sortX: true, minW: 40 },
   { name: 'slug.land', sheet: SLUG, region: [0, 737, 270, 62], fps: 20, loop: false, sortX: true, minW: 40 },

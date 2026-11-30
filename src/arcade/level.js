@@ -85,6 +85,8 @@ export const SCRIPT = [
   { at: 900, type: 'pow', x: 1180, drop: 'chicken' },
   { at: 1050, type: 'rebel', mode: 'chat', x: 1320, facing: -1 },
   { at: 1050, type: 'rebel', mode: 'chat', x: 1350, facing: 1 },
+  // the SV-001 Metal Slug waits at the end of the beach, so it climbs and drops over the wrecked ship
+  { at: 1150, type: 'slug', x: 1480 },
   { at: 1300, type: 'rebel', mode: 'grenadier', x: 1620, facing: -1 },
   { at: 1500, type: 'pow', x: 1780, drop: 'R' },
   { at: 1650, type: 'rebel', mode: 'grenadier', x: 1960, facing: -1 },
@@ -99,8 +101,6 @@ export const SCRIPT = [
   { at: 2600, type: 'rebel', mode: 'charge', x: 2900, facing: -1 },
   { at: 2650, type: 'rebel', mode: 'charge', x: 2950, facing: -1 },
   { at: 3000, type: 'pow', x: 3300, drop: 'fish' },
-  // the SV-001 Metal Slug waits at the edge of the jungle
-  { at: 3200, type: 'slug', x: 3540 },
   { at: 3300, type: 'rebel', mode: 'chat', x: 3600, facing: -1 },
   { at: 3300, type: 'rebel', mode: 'grenadier', x: 3650, facing: -1 },
   { at: 3600, type: 'rebel', mode: 'charge', x: 3900, facing: -1 },

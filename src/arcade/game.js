@@ -38,7 +38,8 @@ function newPlayer(x) {
     weapon: 'P', ammo: Infinity, bombs: 10, cooldown: 0, invuln: 120,
     action: null, actionT: 0, // 'shoot' | 'knife' | 'throw' (upper body one-shots)
     moving: false, walkT: 0, airT: 0, dead: false, deadT: 0,
-    riding: false, gun: 0, enterT: 0, landT: 0 // gun = vulcan angle in radians (0 right, -PI/2 up)
+    riding: false, gun: 0, enterT: 0, landT: 0, // gun = vulcan angle in radians (0 right, -PI/2 up)
+    slope: 0, crouchT: 0, hitT: 0 // Metal Slug: hull tilt (-2 nose down .. 2 nose up), squat progress, hit recoil
   };
 }
 
@@ -185,7 +186,7 @@ function touchStuff(g, p) {
 // The tank always faces right and reverses to go left. The vulcan turns toward where Marco aims (over the top when
 // swinging round), the cannon fires shells forward and uses the BOMB count, and hits wear down its 3-point armour
 // instead of killing Marco. Down + jump bails out.
-export const SLUG = { hp: 3, speed: 1.25, jumpVy: -4.6, pivot: { x: 6, y: -33 }, barrel: 18 };
+export const SLUG = { hp: 3, speed: 1.25, crouchSpeed: 0.8, jumpVy: -4.6, pivot: { x: 6, y: -33 }, barrel: 18, crouchFrames: 18, hitFrames: 32 };
 const TURN = Math.PI / 16; // one vulcan frame
 
 function enterSlug(g) {
@@ -197,7 +198,7 @@ function enterSlug(g) {
 
 function exitSlug(g) {
   const p = g.player, v = g.vehicle;
-  p.riding = false;
+  p.riding = false; p.crouch = false; p.crouchT = 0; p.hitT = 0; p.slope = 0;
   v.x = p.x; v.y = groundAt(p.x); v.cool = 45;
   p.vy = JUMP_VY; p.grounded = false; p.airT = 0; p.invuln = Math.max(p.invuln, 30);
   ev(g, 'slugExit');
@@ -206,19 +207,33 @@ function exitSlug(g) {
 function hitSlug(g) {
   const p = g.player, v = g.vehicle;
   if (p.invuln > 0) return;
-  v.hp--; p.invuln = 60;
+  v.hp--; p.invuln = 60; p.hitT = SLUG.hitFrames;
   ev(g, 'slugHit');
   if (v.hp > 0) return;
   for (let i = 0; i < 4; i++) g.effects.push({ anim: 'fx.boom.grenade', x: p.x - 20 + i * 13, y: p.y - (i % 2) * 14, t: -i * 6 });
+  // the vulcan mount spins off into the air
+  g.casings.push({ anim: 'slug.debris', x: p.x + SLUG.pivot.x, y: p.y + SLUG.pivot.y, vx: -1.2, vy: -5, size: 1, t: 0, bounced: false, restT: 0 });
   exitSlug(g);
   g.vehicle = null;
   p.invuln = 120;
   ev(g, 'slugDestroyed');
 }
 
+// The vulcan hub follows the hull: lower when squatting, higher when the nose is up a slope.
+export function slugPivot(p) {
+  const squat = Math.min(1, p.crouchT / SLUG.crouchFrames);
+  return { x: p.x + SLUG.pivot.x, y: p.y + SLUG.pivot.y + squat * 14 - p.slope * 4 };
+}
+
 export function slugMuzzle(p) {
-  const hx = p.x + SLUG.pivot.x, hy = p.y + SLUG.pivot.y;
-  return { x: hx + Math.cos(p.gun) * SLUG.barrel, y: hy + Math.sin(p.gun) * SLUG.barrel };
+  const h = slugPivot(p);
+  return { x: h.x + Math.cos(p.gun) * SLUG.barrel, y: h.y + Math.sin(p.gun) * SLUG.barrel };
+}
+
+// Hull tilt from the ground under the tracks: positive when the ground rises to the right (the tank faces right).
+function slopeAt(x) {
+  const s = (groundAt(x - 10) - groundAt(x + 10)) / 20;
+  return s > 0.5 ? 2 : s > 0.15 ? 1 : s < -0.5 ? -2 : s < -0.15 ? -1 : 0;
 }
 
 const turnBy = (a, d) => Math.atan2(Math.sin(a + d), Math.cos(a + d));
@@ -228,11 +243,14 @@ function stepRiding(g, p, input, pressed) {
   if (p.enterT > 0) p.enterT--;
   if (p.landT > 0) p.landT--;
   const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-  p.crouch = false;
+  if (p.hitT > 0) p.hitT--;
+  // down squats the hull (down + jump still bails out)
+  p.crouch = !!input.down && p.grounded && p.enterT <= 0;
+  p.crouchT = p.crouch ? Math.min(SLUG.crouchFrames, p.crouchT + 1) : Math.max(0, p.crouchT - 2);
   p.aimUp = !!input.up;
   if (dir) p.facing = dir;
   p.moving = dir !== 0 && p.enterT <= 0;
-  if (p.moving) { p.x += dir * SLUG.speed; p.walkT++; } else p.walkT = 0;
+  if (p.moving) { p.x += dir * (p.crouch ? SLUG.crouchSpeed : SLUG.speed); p.walkT++; } else p.walkT = 0;
   p.x = Math.max(g.camX + 24, Math.min(g.camX + SCREEN_W - 24, p.x));
   p.x = Math.min(p.x, LEVEL_END - 24);
 
@@ -249,6 +267,7 @@ function stepRiding(g, p, input, pressed) {
     if (p.y >= ground && p.vy >= 0) { p.y = ground; p.vy = 0; p.grounded = true; p.landT = 12; }
   }
   v.x = p.x; v.y = p.y;
+  p.slope = p.grounded ? slopeAt(p.x) : 0;
 
   // vulcan: one frame (11.25 degrees) every 2 steps toward the aim, swinging over the top between left and right
   const target = input.up ? -Math.PI / 2 : input.down && !p.grounded ? Math.PI / 2 : p.facing > 0 ? 0 : Math.PI;
@@ -263,7 +282,8 @@ function stepRiding(g, p, input, pressed) {
     if (close) killEnemy(g, close, 'rebel.death', 1);
     else g.bullets.push({ id: g.nextId++, from: 'p', kind: 'hmg', x: m.x, y: m.y, vx: Math.cos(p.gun) * 9, vy: Math.sin(p.gun) * 9, life: 90 });
     p.cooldown = 5;
-    ejectCasing(g, p.x + SLUG.pivot.x, p.y + SLUG.pivot.y - 4, -Math.sign(Math.cos(p.gun)) || -1);
+    const hub = slugPivot(p);
+    ejectCasing(g, hub.x, hub.y - 4, -Math.sign(Math.cos(p.gun)) || -1);
     ev(g, 'hmg');
   }
   if (p.enterT <= 0 && pressed('bomb') && p.bombs > 0 && p.action !== 'cannon') {

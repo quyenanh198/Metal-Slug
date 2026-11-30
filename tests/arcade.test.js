@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BOSS_HP, CRAB_HP, SLUG, createGame, spawnCrab, spawnRebel, startGame, step, _internal } from '../src/arcade/game.js';
+import { BOSS_HP, CRAB_HP, SLUG, slugMuzzle, createGame, spawnCrab, spawnRebel, startGame, step, _internal } from '../src/arcade/game.js';
 import { ARENA, groundAt, LEVEL_END, PIECES, SCRIPT } from '../src/arcade/level.js';
 
 const run = (g, input, frames) => { const seen = []; for (let i = 0; i < frames; i++) { step(g, typeof input === 'function' ? input(i) : input); seen.push(...g.events.map((e) => e.name)); } return seen; };
@@ -204,6 +204,31 @@ test('walking into the parked Metal Slug climbs in; the vulcan fires where it po
   run(g, { up: true }, 40);
   run(g, { up: true, shoot: true }, 6);
   assert.ok(g.bullets.at(-1).vy < -8, 'after turning, straight up');
+});
+
+test('the Metal Slug tilts its hull nose-up climbing the wreck and nose-down coming off it', () => {
+  const g = inSlug();
+  const seenSlopes = new Set();
+  // drive over the wrecked ship (it starts at x = 1610): the bow ramp rises, the stern slopes back down
+  g.player.x = 1700; g.vehicle.x = 1700; g.player.y = groundAt(1700); g.camX = 1600; g.scriptIndex = 999; g.enemies = [];
+  for (let i = 0; i < 900; i++) { g.player.invuln = 99; step(g, { right: true }); if (g.player.grounded) seenSlopes.add(g.player.slope); g.camX = Math.max(g.camX, g.player.x - 150); }
+  assert.ok([...seenSlopes].some((k) => k > 0), 'nose up somewhere');
+  assert.ok([...seenSlopes].some((k) => k < 0), 'nose down somewhere');
+});
+
+test('down squats the Metal Slug, lowering the vulcan; a hit plays the recoil and the wreck throws the gun mount', () => {
+  const g = inSlug();
+  const high = slugMuzzle(g.player).y;
+  run(g, { down: true }, 30);
+  assert.ok(g.player.crouch);
+  assert.ok(slugMuzzle(g.player).y > high + 10, 'muzzle lower when squatting');
+  run(g, {}, 20);
+  assert.equal(g.player.crouchT, 0, 'stands back up');
+  g.player.invuln = 0; _internal.killPlayer(g);
+  assert.equal(g.player.hitT, SLUG.hitFrames);
+  g.player.invuln = 0; _internal.killPlayer(g);
+  g.player.invuln = 0; _internal.killPlayer(g);
+  assert.ok(g.casings.some((c) => c.anim === 'slug.debris'));
 });
 
 test('hits wear down the Metal Slug armour instead of killing Marco; the third destroys it and he bails out alive', () => {
