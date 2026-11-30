@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BOSS_HP, CRAB_HP, SLUG, slugMuzzle, createGame, spawnCrab, spawnRebel, startGame, step, _internal } from '../src/arcade/game.js';
+import { BIGCRAB_HP, spawnBigCrab, BOSS_HP, CRAB_HP, SLUG, slugMuzzle, createGame, spawnCrab, spawnRebel, startGame, step, _internal } from '../src/arcade/game.js';
 import { ARENA, groundAt, LEVEL_END, PIECES, SCRIPT } from '../src/arcade/level.js';
 
 const run = (g, input, frames) => { const seen = []; for (let i = 0; i < frames; i++) { step(g, typeof input === 'function' ? input(i) : input); seen.push(...g.events.map((e) => e.name)); } return seen; };
@@ -176,6 +176,40 @@ test('a crab crawls up to Marco and its claw swipe kills him', () => {
   const seen = run(g, {}, 400);
   assert.ok(seen.includes('crabSwipe'));
   assert.ok(seen.includes('playerDie'));
+});
+
+const bigCrabReady = (dx) => {
+  const g = playing();
+  const e = spawnBigCrab(g, g.player.x + dx);
+  e.state = 'idle'; e.cool = 999;
+  return { g, e };
+};
+
+test('Ohumein Conga has a big hit box and soaks 40 hits before it sinks into the sand', () => {
+  const { g, e } = bigCrabReady(140);
+  g.player.invuln = 1e9;
+  g.player.y -= 0; // standing: bullets fly at chest height, well inside its 74 px tall body
+  let shots = 0;
+  for (let i = 0; i < 2000 && e.state !== 'dead'; i++) { step(g, { shoot: i % 2 === 0 }); if (g.events.some((v) => v.name === 'shoot')) shots++; }
+  assert.equal(e.state, 'dead');
+  assert.equal(e.deathAnim, 'bigcrab.death');
+  assert.ok(shots >= BIGCRAB_HP, `took ${shots} shots`);
+});
+
+test('Ohumein Conga spits bubbles that burst on Marco, and slams its claw at close range', () => {
+  const far = bigCrabReady(150);
+  far.g.player.invuln = 0;
+  far.e.cool = 1; far.g.rand = () => 0.1; // choose the spit
+  const seen = run(far.g, {}, 200);
+  assert.ok(seen.includes('bubble'));
+  assert.ok(seen.includes('playerDie'), 'a bubble got him');
+
+  const near = bigCrabReady(70);
+  near.g.player.invuln = 0;
+  near.e.cool = 1;
+  const seen2 = run(near.g, {}, 80);
+  assert.ok(seen2.includes('bigcrabSlam'));
+  assert.ok(seen2.includes('playerDie'), 'the claw reaches 70 px');
 });
 
 test('the knife takes half a crab in one cut', () => {

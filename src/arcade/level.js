@@ -62,7 +62,7 @@ export function groundAt(x) {
 }
 
 // Scripted encounters. `at` = camera left edge that triggers the entry. Kinds:
-//   rebel {mode: 'idle'|'chat'|'grenadier'|'charge', x, facing}, crab {x, facing?}, slug {x}, pow {x, drop}, item {x, kind},
+//   rebel {mode: 'idle'|'chat'|'grenadier'|'charge', x, facing}, crab {x, facing?}, bigcrab {x}, slug {x}, pow {x, drop}, item {x, kind},
 //   lock {x, final?}
 export const SCRIPT = [
   { at: 300, type: 'pow', x: 560, drop: 'H' },
@@ -79,10 +79,9 @@ export const SCRIPT = [
   { at: 720, type: 'rebel', mode: 'charge', x: 1060, facing: -1 },
   { at: 720, type: 'rebel', mode: 'charge', x: 1100, facing: -1 },
   { at: 940, type: 'lock', x: 940 },
-  { at: 940, type: 'rebel', mode: 'charge', x: 1260, facing: -1 },
-  { at: 940, type: 'rebel', mode: 'grenadier', x: 1290, facing: -1 },
-  { at: 940, type: 'rebel', mode: 'charge', x: 1310, facing: -1 },
-  { at: 900, type: 'pow', x: 1180, drop: 'chicken' },
+  // Ohumein Conga, the giant crab, holds the end of the beach
+  { at: 940, type: 'bigcrab', x: 1290 },
+  { at: 900, type: 'pow', x: 1060, drop: 'chicken' },
   { at: 1050, type: 'rebel', mode: 'chat', x: 1320, facing: -1 },
   { at: 1050, type: 'rebel', mode: 'chat', x: 1350, facing: 1 },
   // the SV-001 Metal Slug waits at the end of the beach, so it climbs and drops over the wrecked ship
