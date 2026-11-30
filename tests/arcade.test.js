@@ -52,6 +52,37 @@ test('a handgun bullet is not piercing: it kills only the first rebel in its pat
   assert.equal(g.player.ammo, Infinity, 'the handgun never runs out');
 });
 
+test('the heavy machine gun throws spent casings back that bounce, lie on the ground, then vanish', () => {
+  const g = playing();
+  g.player.weapon = 'H'; g.player.ammo = 50;
+  run(g, { shoot: true }, 20);
+  assert.ok(g.casings.length >= 3);
+  assert.ok(g.casings.every((c) => c.vx < 0), 'thrown back (Marco faces right)');
+  const seen = run(g, {}, 40);
+  assert.ok(seen.includes('casing'), 'they bounce');
+  assert.ok(g.casings.some((c) => c.restT > 0 && Math.abs(c.y - groundAt(c.x)) < 1), 'and come to rest on the ground');
+  run(g, {}, 80);
+  assert.equal(g.casings.length, 0);
+});
+
+test('the handgun drops no casings; the cannon of Huge Hermit drops a big one that sinks in the sea', () => {
+  const g = playing();
+  run(g, (i) => ({ shoot: i % 10 === 0 }), 60);
+  assert.equal(g.casings.length, 0);
+  _internal.enterArena(g);
+  while (g.boss.state === 'enter') step(g, {});
+  g.player.invuln = 1e9;
+  _internal.hitBoss(g, BOSS_HP / 2 + 1);
+  let big = false, sank = false;
+  for (let i = 0; i < 600; i++) {
+    step(g, {});
+    const c = g.casings.find((k) => k.size === 2);
+    if (c) big = true;
+    if (big && !c) { sank = true; break; }
+  }
+  assert.ok(big && sank);
+});
+
 test('shooting a rebel next to you uses the knife, as in the arcade', () => {
   const g = playing();
   const e = spawnRebel(g, g.player.x + 14, 'idle');

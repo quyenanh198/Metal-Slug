@@ -16,11 +16,12 @@ Chơi được trọn Mission 1 từ đầu đến cuối:
 | Lính Rebel | Đứng / tán gẫu → giật mình → lao vào chém hoặc ném lựu đạn cán dài. Có hai kiểu chết (bị bắn, bị chém). |
 | Cua | Chowmein Conga (6 máu) ở bãi biển và xác tàu: bò tới Marco, vung càng tạo lốc cát (trúng là chết), chết tan chảy. Súng lục trừ 1, dao/shotgun trừ 3, lựu đạn/rocket trừ 4. |
 | Xe SV-001 | Đậu ở đầu đoạn rừng; chạm vào để lên xe. Thân xe luôn quay phải (lùi khi đi trái). Súng vulcan xoay dần theo hướng ngắm và bắn liên thanh; nút lựu đạn bắn đạn pháo (dùng số BOMB). Xe có 3 máu (thanh SV trên HUD): đòn trúng trừ máu xe; hết máu thì xe nổ và Marco văng ra. Xuống + nhảy để ra khỏi xe. Xe không theo lên phà ở trận boss. |
+| Vỏ đạn | Súng H, súng vulcan của xe và pháo của Huge Hermit (vỏ to gấp đôi) văng vỏ đạn đồng: lộn vòng, nảy một lần, nằm yên rồi nhấp nháy biến mất; rơi xuống biển thì chìm. Chỉ là hình ảnh, không ảnh hưởng luật. Sprite lấy từ mục "UNUSED SFX" cuối sheet Metal Slug. |
 | POW | Cởi trói → đi tới → đưa vật phẩm → chào → chạy đi. |
 | Màn chơi | Bãi biển → xác tàu → cầu đầm lầy → rừng. Camera chỉ tiến lên, dừng ở đợt địch rồi hiện biển "GO!". |
 | Chữ trên màn hình | Màn tiêu đề ghép từ logo gốc (METAL SLUG, số 3 trong móng vuốt). "MISSION 1 START!", "MISSION 1 COMPLETE!", "GAME OVER", "CONTINUE?" dùng font lớn gốc, hiện từng chữ. Số đếm CONTINUE màu bạc gốc. Biển "GO!" có mũi tên chuyển động. |
 | Boss | Huge Hermit trên biển hoàng hôn, Marco đứng trên phà Slug Transport Ferry. Giai đoạn 1 cầu lửa, giai đoạn 2 (còn nửa máu) bung pháo lớn, phà bị phá dần tới khi còn thùng SV-001. Boss lội nước có tia nước dưới chân, bốc khói khi còn dưới nửa máu, tấn công dồn dập dần khi yếu (dưới 1/4 máu bắn 2 phát pháo). Đạn rơi xuống biển tạo cột nước, không nổ. Hạ boss là MISSION COMPLETE. |
-| Test | 26 test (`npm test`), có bot bất tử chơi hết màn và hạ boss. |
+| Test | 28 test (`npm test`), có bot bất tử chơi hết màn và hạ boss. |
 
 ## 2. Chạy và kiểm tra
 
@@ -80,7 +81,7 @@ Lock `final` → chuyển cảnh (`g.transition`) → `enterArena` → boss → 
 
 ## 6. Lộ trình (theo thứ tự ưu tiên)
 
-Đã xong: biển chữ và màn tiêu đề gốc; cua Chowmein Conga; xe SV-001 (logic trong `game.js`, phần "SV-001 Metal Slug"); hoàn thiện boss (nước bắn, khói, nhịp tấn công).
+Đã xong: biển chữ và màn tiêu đề gốc; cua Chowmein Conga; xe SV-001 (logic trong `game.js`, phần "SV-001 Metal Slug"); hoàn thiện boss (nước bắn, khói, nhịp tấn công); vỏ đạn văng ra.
 
 1. **Đo lại mặt đất và kịch bản.** Đối chiếu với video longplay MS3 Mission 1: vị trí lock, số lính, vị trí POW và đường đi trên xác tàu.
 2. **Xe SV-001 bản đầy đủ:** hiện Marco trong khoang lái, sprite lên/xuống dốc (các phần UPHILL/DOWNHILL trên sheet), ngồi thấp (CROUCHING), hoạt ảnh bị phá huỷ (DESTROYED), và sprite trúng đòn (HIT).
